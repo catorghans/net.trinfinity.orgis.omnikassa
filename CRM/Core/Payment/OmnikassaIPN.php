@@ -1,5 +1,7 @@
 <?php
 
+use Civi\Api4\Contribution;
+
 class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
 
   static $_paymentProcessor = NULL;
@@ -243,33 +245,16 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
   }
 
   /**
-* Process failed transaction - would be nice to do this through api too but for now lets put in
-* here - this is a copy & paste of the completetransaction api
-* @param unknown $contributionID
-*/
+  * Process failed transaction.
+  * @param CRM_Contribute_BAO_Contribution $contribution
+  */
   function processFailedTransaction($contribution) {
-
-    $input = $ids = array();
     try {
-
-      if(!$contribution->loadRelatedObjects($input, $ids, FALSE, TRUE)){
-        throw new Exception('failed to load related objects');
-        CRM_Core_Error::debug_log_message( "Omnikassa Failed to load related Objects") ;
-
-      }
-      $objects = $contribution->_relatedObjects;
-      $objects['contribution'] = &$contribution;
-      $input['component'] = $contribution->_component;
-      $input['is_test'] = $contribution->is_test;
-      $input['amount'] = $contribution->total_amount;
-      // @todo required for base ipn but problematic as api layer handles this
-
-      $transaction = new CRM_Core_Transaction();
-
-      $ipn = new CRM_Core_Payment_BaseIPN();
-
-      $ipn->failed($objects, $transaction, $input);
-
+      Contribution::update(FALSE)->setValues([
+        'cancel_date' => 'now',
+        'contribution_status_id:name' => 'Failed',
+      ])->addWhere('id', '=', $contribution->id)->execute();
+      Civi::log()->debug("Setting contribution status to Failed");
     }
     catch (Exception $e) {
         CRM_Core_Error::debug_log_message( "Omnikassa Exception:".$e.getMessage()) ;
