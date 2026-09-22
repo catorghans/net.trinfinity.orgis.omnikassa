@@ -54,7 +54,7 @@ class CRM_Core_Payment_Omnikassa extends CRM_Core_Payment{
   function checkConfig() {
     $config = CRM_Core_Config::singleton();
 
-    $error = array();
+    $error = [];
 
     if (empty($this->_paymentProcessor['user_name'])) {
       $error[] = ts('Merchant ID is not set in the Administer &raquo; System Settings &raquo; Payment Processors');
@@ -108,13 +108,13 @@ articipantID'] . "&eid=" . $params['eventID'] . "&inId=" . $params['invoiceID'];
     if ($component == 'event') {
 //      $baseURL = 'civicrm/event/register';
       $pp_id=$params['payment_processor'];
-      $returnURL = CRM_Utils_System::url($baseURL,array(
+      $returnURL = CRM_Utils_System::url($baseURL,[
         'md' => $component,
         'qfKey' => $params['qfKey'],
         'processor_id' => $pp_id,
         'mode' => $this->_mode,
         'participantId' => $params['participantID'],
-       ),
+       ],
        TRUE, NULL, FALSE
       );
 
@@ -131,20 +131,20 @@ articipantID'] . "&eid=" . $params['eventID'] . "&inId=" . $params['invoiceID'];
     elseif ($component == 'contribute') {
 //      $baseURL = 'civicrm/contribute/transact';
       $pp_id=$params['payment_processor_id'];
-      $returnURL = CRM_Utils_System::url($baseURL,array(
+      $returnURL = CRM_Utils_System::url($baseURL,[
         'md' => $component,
         'qfKey' => $params['qfKey'],
         'processor_id' => $pp_id,
         'mode' => $this->_mode,
-       ),
+       ],
        TRUE, NULL, FALSE
       );
     }
 
-    $notificationUrl = CRM_Utils_System::url($baseURL, array(
+    $notificationUrl = CRM_Utils_System::url($baseURL, [
        'processor_id' => $pp_id,
        'mode' => $this->_mode,
-       ), TRUE, NULL, FALSE
+       ], TRUE, NULL, FALSE
     );
    
     $config = CRM_Core_Config::singleton();
@@ -155,7 +155,7 @@ articipantID'] . "&eid=" . $params['eventID'] . "&inId=" . $params['invoiceID'];
  
     $action_url = $this->_paymentProcessor['url_site'];
     // Build our query string;
-    $Omniparams = array();
+    $Omniparams = [];
     $Omniparams['orderId'] =  $params['contributionID'];
     $Omniparams['transactionReference'] =  substr(time().$params['invoiceID'],0,32);
     $Omniparams['amount'] = $params['amount']*$fraction_unit;
@@ -249,7 +249,7 @@ articipantID'] . "&eid=" . $params['eventID'] . "&inId=" . $params['invoiceID'];
 */
   function getLanguage() {
     $lang = explode('_', CRM_Core_Config::singleton()->lcMessages);
-    $validLangs = array('cs', 'cy', 'de', 'en', 'es', 'fr', 'nl', 'sk');
+    $validLangs = ['cs', 'cy', 'de', 'en', 'es', 'fr', 'nl', 'sk'];
     if(in_array($lang[0], $validLangs)) {
       return strtoupper($lang[0]);
     }
@@ -262,21 +262,21 @@ articipantID'] . "&eid=" . $params['eventID'] . "&inId=" . $params['invoiceID'];
 */
 
   function getCurrency($currency_code){
-    $curr  = array();
-    $curr["EUR"]=array("nr" => 978, "fraction" => 2);
-    $curr["USD"]=array("nr" => 840, "fraction" => 2);
-    $curr["CHF"]=array("nr" => 756, "fraction" => 2);
-    $curr["GBP"]=array("nr" => 826, "fraction" => 2);
-    $curr["CAD"]=array("nr" => 124, "fraction" => 2);
-    $curr["JPY"]=array("nr" => 392, "fraction" => 0);
-    $curr["AUD"]=array("nr" => 036, "fraction" => 2);
-    $curr["NOK"]=array("nr" => 578, "fraction" => 2);
-    $curr["SEK"]=array("nr" => 752, "fraction" => 2);
-    $curr["DKK"]=array("nr" => 208, "fraction" => 2);
+    $curr  = [];
+    $curr["EUR"]=["nr" => 978, "fraction" => 2];
+    $curr["USD"]=["nr" => 840, "fraction" => 2];
+    $curr["CHF"]=["nr" => 756, "fraction" => 2];
+    $curr["GBP"]=["nr" => 826, "fraction" => 2];
+    $curr["CAD"]=["nr" => 124, "fraction" => 2];
+    $curr["JPY"]=["nr" => 392, "fraction" => 0];
+    $curr["AUD"]=["nr" => 036, "fraction" => 2];
+    $curr["NOK"]=["nr" => 578, "fraction" => 2];
+    $curr["SEK"]=["nr" => 752, "fraction" => 2];
+    $curr["DKK"]=["nr" => 208, "fraction" => 2];
  
     $currency = isset($curr[$currency_code])?$curr[$currency_code]:$curr["EUR"];   
 
-    return (array($currency["nr"], $currency["fraction"]==2?100:1));
+    return ([$currency["nr"], $currency["fraction"]==2?100:1]);
   }
 
   /**
@@ -315,7 +315,7 @@ PRIMARY KEY (`id`)
     );*/
     CRM_Core_Error::debug_log_message( "Omnikassa Notification".print_r($_REQUEST,true) );
 
-    $ipn = new CRM_Core_Payment_OmnikassaIPN(array_merge($_REQUEST, array('exit_mode' => TRUE)));
+    $ipn = new CRM_Core_Payment_OmnikassaIPN(array_merge($_REQUEST, ['exit_mode' => TRUE]));
     $ipn->main();
     //if for any reason we come back here
 //    CRM_Core_Error::debug_log_message( "It should not be possible to reach this line" );
@@ -328,7 +328,7 @@ PRIMARY KEY (`id`)
      * @param array $data Parameters
      * @return array Parameters
      */
-   function omnikassa_createRequest($data = array()) {
+   function omnikassa_createRequest($data = []) {
         $datastring = '';
         foreach ($data as $key => $value)
             $datastring .= $key . '=' . $value . '|';
@@ -336,10 +336,10 @@ PRIMARY KEY (`id`)
 
         $seal = hash('sha256', utf8_encode($datastring . $this->_paymentProcessor['password']));
 
-        return array(
+        return [
             "data" => $datastring,
             "seal" => $seal,
-        );
+        ];
     }
     /**
      * De server stuurt een soortgelijk verzoek terug, dat parsen we hier:
