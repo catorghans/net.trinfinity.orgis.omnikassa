@@ -9,13 +9,13 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
 * the code does not need to keep retrieving from the http request
 * @var array
 */
-  protected $_inputParameters = array();
+  protected $_inputParameters = [];
 
   /**
 * store for the variables from the invoice string
 * @var array
 */
-  protected $_omnikassaData = array();
+  protected $_omnikassaData = [];
 
 
 
@@ -97,7 +97,7 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
   }
   function retrievedata($name, $type, $abort = TRUE) {
      if (count($this->_omnikassaData) == 0){
-        $return = array();
+        $return = [];
         $data = $this->retrieve("Data", "String");
         $data = explode("|", $data);
         foreach ($data as $datapart) {
@@ -135,7 +135,7 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
   function main() {
 
     CRM_Core_Error::debug_log_message( "Omnikassa IPN main() function".print_r($_REQUEST,true) );
-    $paymentProcessor = civicrm_api3('payment_processor', 'getsingle', array('id' => $this->retrieve('processor_id', 'Integer', TRUE)));
+    $paymentProcessor = civicrm_api3('payment_processor', 'getsingle', ['id' => $this->retrieve('processor_id', 'Integer', TRUE)]);
     //we say contribute here as a dummy param as we are using the api to complete & we don't need to know
     self::$_paymentProcessor = new CRM_Core_Payment_Omnikassa('contribute', $paymentProcessor);
 
@@ -173,10 +173,10 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
       if ($first){
         CRM_Core_Error::debug_log_message( "Omnikassa IPN main() function: RESULT OK" );
 
-        civicrm_api3('contribution', 'completetransaction', array(
+        civicrm_api3('contribution', 'completetransaction', [
           'id' => $contributionID,
           'trxn_id' => $trxn_id,
-        ));
+        ]);
       }
     }
     else
@@ -210,10 +210,10 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
           break;
         case 'event':
           if ($success){
-            $url = CRM_Utils_System::url('civicrm/event/register', array(
+            $url = CRM_Utils_System::url('civicrm/event/register', [
                  '_qf_ThankYou_display' => 1,
                  'qfKey' => $qfKey
-                ),
+                ],
                 TRUE, NULL, FALSE
             );
 
@@ -249,7 +249,7 @@ class CRM_Core_Payment_OmnikassaIPN extends CRM_Core_Payment_BaseIPN{
 */
   function processFailedTransaction($contribution) {
 
-    $input = $ids = array();
+    $input = $ids = [];
     try {
 
       if(!$contribution->loadRelatedObjects($input, $ids, FALSE, TRUE)){
